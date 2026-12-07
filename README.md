@@ -4,18 +4,22 @@
 
 Classifying **resting-state (0) vs. mental-arithmetic (1) EEG** from PhysioNet EEGMAT: 36 participants, 19 channels. **Python V2 is the recommended implementation**, with time-isolated evaluation, nested leave-one-subject-out (LOSO) validation, traditional classifiers and EEGNet. The original MATLAB coursework is preserved below as **historical V1**.
 
-## Python V2 — main results
+## Python V2 — results at a glance
 
-BA = balanced accuracy, averaged equally over the 36 participants. Within-subject results refer to held-out time blocks from the same recording; cross-subject results use an unseen participant.
+The **Resume value** column uses the same rounding as the résumé; the next column preserves report precision and evaluation conditions. BA = balanced accuracy, averaged equally over 36 participants.
 
-| Evaluation | Configuration | Mean BA |
-|---|---|---:|
-| Within-subject, time-isolated | LDA, 500 Hz, 2-second DE | **91.39%** |
-| Cross-subject, nested LOSO | LDA, 500 Hz, 2-second DE | **65.23%** |
-| Cross-subject, nested LOSO | LDA, 128 Hz, 2-second DE | **64.77%** |
-| Cross-subject, nested LOSO | EEGNet, 128 Hz, three fixed seeds | **66.84%** |
-| Cross-subject window ablation | Logistic regression, 500 Hz, 2-second DE | **63.06%** |
-| Cross-subject window ablation | Logistic regression, 500 Hz, 4-second DE | **66.48%** |
+| Item | Resume value | Reported result / evaluation | Evidence |
+|---|---|---|---|
+| Dataset | **36 participants, 19 channels** | Rest (0) vs. mental arithmetic (1), PhysioNet EEGMAT | [Protocol](python-v2/README.md) |
+| EEGNet cross-subject BA | **66.8%** | 66.84%; 128 Hz, nested LOSO, three fixed seeds | [Stage 3](docs/v2-stage3-report.md) |
+| LDA within-subject BA | **91.4%** | 91.39%; 500 Hz, time-isolated blocks from the same recording | [Stage 2](docs/v2-stage2-report.md) |
+| LDA cross-subject BA | **65.2%** | 65.23%; 500 Hz, nested LOSO | [Stage 2](docs/v2-stage2-report.md) |
+| Model comparisons and ablations | **18 experiments** | 14 cross-subject + 4 time-isolated within-record experiments; not 18 ablations alone | [Experiment scope](docs/v2-stage2-report.md) |
+| LR cross-subject BA, 2-second window | **63.1%** | 63.06%; 500 Hz, DE features | [Window ablation](docs/v2-stage2-report.md) |
+| LR cross-subject BA, 4-second window | **66.5%** | 66.48%; 500 Hz, DE features | [Window ablation](docs/v2-stage2-report.md) |
+| Window-ablation mean difference | **+3.4 percentage points** | +3.43 percentage points, computed from unrounded results; exploratory comparison | [Paired analysis](docs/v2-stage2-report.md) |
+
+The 128 Hz LDA control has **64.77%** cross-subject BA; it is a different configuration from the 500 Hz **65.23%** result.
 
 The 4-second window experiment increases the descriptive mean by **3.43 percentage points**. EEGNet results average the three seeds within each participant before averaging participants; they are not a best-seed result. Its paired BA comparison intervals against the 128 Hz traditional controls include zero, so no confirmed superiority is claimed.
 
