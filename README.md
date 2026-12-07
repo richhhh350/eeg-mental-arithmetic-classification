@@ -2,13 +2,48 @@
 
 [中文说明](README.zh-CN.md)
 
-**Python V2 recommended mainline completed (2026-10-09).** The final stage adds finite unlabeled calibration, an explicitly defined reverse CORAL variant, source-fitted UMAP, 999 participant-block label permutations, feature statistics and EEGNet region perturbations. All 162 tests pass. On the same held-out suffix, primary-budget BA is **62.58% without calibration, 67.13% with diagonal standardization, and 60.11% with reverse CORAL**; negative transfer and statistical limitations are retained. See the [V2 final report](docs/v2-final-report.md), [stage 4 evidence](docs/v2-stage4-report.md) and [reproduction guide](python-v2/README.md). Optional DANN, additional ICA and external validation have not been implemented.
+Classifying **resting-state (0) vs. mental-arithmetic (1) EEG** from PhysioNet EEGMAT: 36 participants, 19 channels. **Python V2 is the recommended implementation**, with time-isolated evaluation, nested leave-one-subject-out (LOSO) validation, traditional classifiers and EEGNet. The original MATLAB coursework is preserved below as **historical V1**.
 
-**Python V2, stage 3 (2026-10-09):** completed five resampling bridge experiments and all 36 participants × three prescribed EEGNet seeds. All 288 models passed independent audit and saved-model replay; 148 tests passed. EEGNet achieved **66.84% mean participant balanced accuracy**, macro-F1 0.6231 and AUC 0.7631. Its mean BA exceeded the 128 Hz LR/LDA/SVM controls, but all paired descriptive intervals included zero; no confirmed improvement is claimed. See the [full stage 3 report](docs/v2-stage3-report.md), [frozen protocol](docs/v2-stage3-protocol.md) and [reproduction commands](python-v2/README.md).
+## Python V2 — main results
 
-**Python V2, stage 2 (2026-10-08):** completed 18 experiments across 36 participants: isolated within-record evaluation, traditional model comparisons, feature/band/window ablations, and source-fitted PCA. See the [stage 2 report](docs/v2-stage2-report.md) and [reproduction commands](python-v2/README.md). These are exploratory comparisons; the original 2-second LR reference remains unchanged.
+BA = balanced accuracy, averaged equally over the 36 participants. Within-subject results refer to held-out time blocks from the same recording; cross-subject results use an unseen participant.
 
-**Python V2, stage 1 (2026-10-07):** the independent [Python implementation](python-v2/README.md) now includes EDF provenance, interval-isolated splits, numerical validation and a nested 36-subject LOSO logistic-regression baseline. See the [stage report](docs/v2-stage1-report.md). The MATLAB V1 code and historical results below are preserved.
+| Evaluation | Configuration | Mean BA |
+|---|---|---:|
+| Within-subject, time-isolated | LDA, 500 Hz, 2-second DE | **91.39%** |
+| Cross-subject, nested LOSO | LDA, 500 Hz, 2-second DE | **65.23%** |
+| Cross-subject, nested LOSO | LDA, 128 Hz, 2-second DE | **64.77%** |
+| Cross-subject, nested LOSO | EEGNet, 128 Hz, three fixed seeds | **66.84%** |
+| Cross-subject window ablation | Logistic regression, 500 Hz, 2-second DE | **63.06%** |
+| Cross-subject window ablation | Logistic regression, 500 Hz, 4-second DE | **66.48%** |
+
+The 4-second window experiment increases the descriptive mean by **3.43 percentage points**. EEGNet results average the three seeds within each participant before averaging participants; they are not a best-seed result. Its paired BA comparison intervals against the 128 Hz traditional controls include zero, so no confirmed superiority is claimed.
+
+Evidence: [traditional models and ablations](docs/v2-stage2-report.md) · [EEGNet and resampling comparisons](docs/v2-stage3-report.md) · [complete V2 report](docs/v2-final-report.md).
+
+## Python V2 — method and reproduction
+
+- Extract 57 differential-entropy features: 19 channels × θ/α/β bands; compare LR, shrinkage LDA and RBF SVM with a separate EEGNet time-series model.
+- Split raw time intervals before windowing for within-record evaluation, with gaps between training, validation and test blocks.
+- For cross-subject evaluation, hold out one participant and select settings only within the remaining participants; fit normalization only on training data.
+- Retain configurations, input hashes, per-window predictions and model-replay checks. The final V2 report records **162 passing tests**.
+
+Start with the [Python installation and reproduction guide](python-v2/README.md). Python V2 does not require MATLAB. Raw EDF data, trained weights and intermediate arrays are not distributed in the repository.
+
+### Separate experiment: limited unlabeled calibration
+
+On the **same held-out 24–60 second suffix**, with a 10-second unlabeled prefix per recording, BA is **62.58% without calibration**, **67.13% with diagonal standardization**, and **60.11% with reverse CORAL**. These use a different evaluation protocol from the main table and must not be combined into a single ranking. See [stage 4](docs/v2-stage4-report.md).
+
+### Interpretation
+
+This is task-condition classification, not a validated continuous cognitive-load measure. Each participant has one recording per condition, rest precedes arithmetic, and external or cross-session validation has not been completed. Window ablations and model comparisons remain exploratory. V2 controls the information flow introduced by this project; it cannot undo the data provider's preprocessing. DANN and additional ICA are not implemented.
+
+## Historical MATLAB V1
+
+The **52.68–56.24% LOSO accuracies** belong to the original MATLAB pipeline, not Python V2. Preprocessing, features, overlap and model selection differ between versions; the figures are not a controlled V1-to-V2 improvement estimate.
+
+<details>
+<summary>Expand historical MATLAB V1 results, code and running instructions</summary>
 
 A MATLAB coursework project for classifying **resting-state vs. mental-arithmetic EEG** and comparing within-subject performance with generalization to unseen subjects.
 
@@ -105,7 +140,9 @@ The publication copy replaces machine-specific project paths with paths relative
 - The public recordings were already preprocessed by their providers. This pipeline applies additional cleaning; the dataset's stated acquisition filtering also needs clarification before interpreting gamma-band findings.
 - Failed MLP/SVM fits can fall back to all-negative predictions. Original logs should be checked before attributing every low-performing fold to physiology.
 
-See [methodological notes](docs/methodological-notes.md) for follow-up ideas. These improvements are **not claimed as implemented**.
+See [methodological notes](docs/methodological-notes.md) for the historical V1 limitations and proposals. Implemented Python V2 work is documented separately above; the historical MATLAB pipeline is preserved.
+
+</details>
 
 ## Data attribution and reuse
 
